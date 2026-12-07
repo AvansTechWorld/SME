@@ -54,7 +54,6 @@ async function onboard() {
   const curVal = (S.cfg.currency || APP.locale.currency.symbol || 'K');
   overlay.innerHTML = `
     <div class="welcome-card">
-      <div class="welcome-mark"><img src="icon-192.png" alt="" width="56" height="56" decoding="async"></div>
       <h1>${esc(APP.identity.name || 'Shop Ledger')}</h1>
       <p class="welcome-tag">${esc(APP.identity.description || 'Shop stock, sales, customer credit and money. Works offline.')}</p>
       <form id="wfrm" novalidate>
