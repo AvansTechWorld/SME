@@ -16,20 +16,20 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 /* ---------- brand geometry (512x512 reference) ---------- */
 const CANVAS = 512;
-const TILE_R = 116;
-const BASELINE = 372;
-const BAR_W = 72;
-const BAR_R = 30;
-const GAP = 44;
+const TILE_R = 96;
+const BASELINE = 392;
+const BAR_W = 60;
+const BAR_R = 22;
+const GAP = 28;
 const BARS = [
-  { x: 104, h: 120, color: [255, 255, 255], alpha: 0.55 },
-  { x: 220, h: 204, color: [255, 255, 255], alpha: 0.86 },
-  { x: 336, h: 288, color: [251, 191, 36], alpha: 1 }
+  { x: 136, h: 110, color: [255, 255, 255], alpha: 0.45 },
+  { x: 224, h: 185, color: [255, 255, 255], alpha: 0.80 },
+  { x: 312, h: 270, color: [251, 191, 36], alpha: 1 }
 ];
 const GRADIENT = [
-  [0.0, [16, 185, 129]],
-  [0.52, [5, 150, 105]],
-  [1.0, [4, 78, 55]]
+  [0.0, [52, 211, 153]],
+  [0.55, [16, 185, 129]],
+  [1.0, [6, 95, 70]]
 ];
 
 /* ---------- PNG encoding ---------- */
@@ -121,14 +121,7 @@ function drawSample(x, y, o) {
       const d = Math.sqrt(gx * gx + gy * gy) / 400;
       const ga = Math.max(0, 0.20 * (1 - d) * (1 - d));
       if (ga > 0) over(255, 255, 255, ga);
-      if (o.rounded) {
-        const inRim = insideRounded(x, y, 6, 6, CANVAS - 6, CANVAS - 6, TILE_R - 6);
-        if (!inRim) {
-          // thin top-edge highlight, fading down the tile
-          const ra = 0.28 * Math.max(0, 1 - y / (CANVAS * 0.85));
-          if (ra > 0) over(255, 255, 255, ra);
-        }
-      }
+      // no rim highlight: keep the tile clean
     }
   }
 
@@ -184,7 +177,7 @@ function render(size, opts = {}) {
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Shop ledger">
 <defs>
 <linearGradient id="bg" x1="0" y1="0" x2="0.25" y2="1">
-  <stop offset="0" stop-color="#10B981"/><stop offset=".52" stop-color="#059669"/><stop offset="1" stop-color="#044E37"/>
+  <stop offset="0" stop-color="#34D399"/><stop offset=".55" stop-color="#10B981"/><stop offset="1" stop-color="#065F46"/>
 </linearGradient>
 <radialGradient id="glow" cx="0.25" cy="0.18" r="0.75">
   <stop offset="0" stop-color="#fff" stop-opacity=".20"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
@@ -196,13 +189,12 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width
   <stop offset="0" stop-color="#FCD34D"/><stop offset="1" stop-color="#F59E0B"/>
 </linearGradient>
 </defs>
-<rect width="512" height="512" rx="116" fill="url(#bg)"/>
-<rect width="512" height="512" rx="116" fill="url(#glow)"/>
-<rect x="6" y="6" width="500" height="500" rx="110" fill="none" stroke="url(#rim)" stroke-width="12"/>
+<rect width="512" height="512" rx="96" fill="url(#bg)"/>
+<rect width="512" height="512" rx="96" fill="url(#glow)"/>
 <g>
-  <rect x="104" y="252" width="72" height="120" rx="30" fill="#fff" fill-opacity=".55"/>
-  <rect x="220" y="168" width="72" height="204" rx="30" fill="#fff" fill-opacity=".86"/>
-  <rect x="336" y="84" width="72" height="288" rx="30" fill="url(#gold)"/>
+  <rect x="136" y="282" width="60" height="110" rx="22" fill="#fff" fill-opacity=".45"/>
+  <rect x="224" y="207" width="60" height="185" rx="22" fill="#fff" fill-opacity=".80"/>
+  <rect x="312" y="122" width="60" height="270" rx="22" fill="url(#gold)"/>
 </g>
 </svg>
 `;

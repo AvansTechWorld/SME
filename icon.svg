@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Shop ledger">
 <defs>
 <linearGradient id="bg" x1="0" y1="0" x2="0.25" y2="1">
-  <stop offset="0" stop-color="#10B981"/><stop offset=".52" stop-color="#059669"/><stop offset="1" stop-color="#044E37"/>
+  <stop offset="0" stop-color="#34D399"/><stop offset=".55" stop-color="#10B981"/><stop offset="1" stop-color="#065F46"/>
 </linearGradient>
 <radialGradient id="glow" cx="0.25" cy="0.18" r="0.75">
   <stop offset="0" stop-color="#fff" stop-opacity=".20"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
@@ -13,12 +13,11 @@
   <stop offset="0" stop-color="#FCD34D"/><stop offset="1" stop-color="#F59E0B"/>
 </linearGradient>
 </defs>
-<rect width="512" height="512" rx="116" fill="url(#bg)"/>
-<rect width="512" height="512" rx="116" fill="url(#glow)"/>
-<rect x="6" y="6" width="500" height="500" rx="110" fill="none" stroke="url(#rim)" stroke-width="12"/>
+<rect width="512" height="512" rx="96" fill="url(#bg)"/>
+<rect width="512" height="512" rx="96" fill="url(#glow)"/>
 <g>
-  <rect x="104" y="252" width="72" height="120" rx="30" fill="#fff" fill-opacity=".55"/>
-  <rect x="220" y="168" width="72" height="204" rx="30" fill="#fff" fill-opacity=".86"/>
-  <rect x="336" y="84" width="72" height="288" rx="30" fill="url(#gold)"/>
+  <rect x="136" y="282" width="60" height="110" rx="22" fill="#fff" fill-opacity=".45"/>
+  <rect x="224" y="207" width="60" height="185" rx="22" fill="#fff" fill-opacity=".80"/>
+  <rect x="312" y="122" width="60" height="270" rx="22" fill="url(#gold)"/>
 </g>
 </svg>
