@@ -166,7 +166,7 @@ body.has-bar { --bar-h: 68px; }
     border-right: 1px solid var(--line);
   }
   nav#nav .brand { display: flex; align-items: center; gap: 10px; padding: 4px 10px 18px; font-weight: 800; font-size: 17px; }
-  nav#nav .brand i { width: 34px; height: 34px; border-radius: 10px; background: var(--head-bg); color: #fff; font: 800 19px/34px var(--font); text-align: center; font-style: normal; }
+  nav#nav .brand i { width: 34px; height: 34px; border-radius: 8px; background: var(--head-bg); color: #fff; font: 800 19px/34px var(--font); text-align: center; font-style: normal; }
   nav#nav button { flex: none; flex-direction: row; justify-content: flex-start; gap: 12px; min-height: 46px; padding: 0 14px; border-radius: 12px; font-size: 15px; }
   nav#nav button[aria-current="page"] { background: var(--accent-soft); }
   header.top { grid-column: 2; padding-left: 24px; }
@@ -711,7 +711,7 @@ main#view.swap .tile:nth-child(-n+16), main#view.swap .card, main#view.swap .ite
   #bar { display: none !important; } body.has-bar { --bar-h: 0px; } main#view { padding-bottom: 40px; }
 }
 @media (min-width: 1000px) { nav#nav .brand { order: -2; } }
-nav#nav .brand img { width: 34px; height: 34px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+nav#nav .brand img { width: 34px; height: 34px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
 .banner.owed { margin-top: 6px; background: var(--warn-soft); color: var(--warn); border-color: transparent; }
 .banner.owed b { font-weight: 800; }
 
