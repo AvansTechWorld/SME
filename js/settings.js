@@ -48,12 +48,52 @@ A.notif = async () => {
 /* ---- first run ---- */
 async function onboard() {
   if (S.cfg.setup) return;
-  const v = await form({ title: 'Welcome. Set up your shop', msg: 'Two minutes. You can change all of this later in Settings.', ok: 'Start selling', cancel: 'Skip', fields: [{ k: 's', label: 'Shop name', value: S.cfg.store === APP.identity.defaultShopName ? '' : S.cfg.store, ph: 'e.g. Kila Trading', max: 40 }, { k: 'c', label: 'Currency symbol', value: 'K', max: 5 }, [{ k: 'cash', label: 'Cash in the till now', type: 'number', ph: '0' }, { k: 'mob', label: 'Mobile banking balance', type: 'number', ph: '0' }]], check: v => !v.c.trim() ? 'Enter a currency symbol.' : (v.cash.trim() && num(v.cash) === null) || (v.mob.trim() && num(v.mob) === null) ? 'Starting amounts should be numbers.' : '' });
-  S.cfg.setup = true;
-  if (v) {
-    if (v.s.trim()) S.cfg.store = v.s.trim(); S.cfg.currency = v.c.trim() || 'K';
-    if (num(v.cash) > 0) add(base('cash', { amount: r2(num(v.cash)), method: 'cash', note: 'Starting cash' }));
-    if (num(v.mob) > 0) add(base('cash', { amount: r2(num(v.mob)), method: 'mobile', note: 'Starting mobile balance' }));
-  }
-  commit();
+  const overlay = document.createElement('div');
+  overlay.className = 'welcome show';
+  const shopVal = (S.cfg.store === APP.identity.defaultShopName) ? '' : (S.cfg.store || '');
+  const curVal = (S.cfg.currency || APP.locale.currency.symbol || 'K');
+  overlay.innerHTML = `
+    <div class="welcome-card">
+      <div class="welcome-mark"><img src="icon-192.png" alt="" width="72" height="72" decoding="async"></div>
+      <h1>${esc(APP.identity.name || 'Shop Ledger')}</h1>
+      <p class="welcome-tag">${esc(APP.identity.description || 'Shop stock, sales, customer credit and money. Works offline.')}</p>
+      <form id="wfrm" novalidate>
+        <div class="fld"><label class="f" for="ws">Shop name</label><input id="ws" name="s" type="text" value="${esc(shopVal)}" placeholder="e.g. Kila Trading" maxlength="40" autocomplete="off"></div>
+        <div class="fld"><label class="f" for="wc">Currency symbol</label><input id="wc" name="c" type="text" value="${esc(curVal)}" maxlength="5" autocomplete="off"></div>
+        <div class="two">
+          <div class="fld"><label class="f" for="wcash">Cash in the till now</label><input id="wcash" name="cash" type="text" inputmode="decimal" placeholder="0" autocomplete="off"></div>
+          <div class="fld"><label class="f" for="wmob">Mobile banking balance</label><input id="wmob" name="mob" type="text" inputmode="decimal" placeholder="0" autocomplete="off"></div>
+        </div>
+        <p class="err" role="alert" hidden></p>
+        <div class="welcome-actions">
+          <button type="button" class="btn" data-skip>Skip</button>
+          <button type="submit" class="btn btn-primary">Start selling</button>
+        </div>
+      </form>
+    </div>`;
+  document.body.appendChild(overlay);
+  const formEl = overlay.querySelector('#wfrm');
+  const errEl = formEl.querySelector('.err');
+  const close = () => { overlay.classList.remove('show'); setTimeout(() => overlay.remove(), 300); };
+  overlay.querySelector('[data-skip]').addEventListener('click', () => {
+    S.cfg.setup = true; close(); commit();
+  });
+  formEl.addEventListener('submit', e => {
+    e.preventDefault();
+    const s = formEl.querySelector('#ws').value.trim();
+    const c = formEl.querySelector('#wc').value.trim();
+    const cash = formEl.querySelector('#wcash').value.trim();
+    const mob = formEl.querySelector('#wmob').value.trim();
+    if (!c) { errEl.textContent = 'Enter a currency symbol.'; errEl.hidden = false; return; }
+    if ((cash && num(cash) === null) || (mob && num(mob) === null)) { errEl.textContent = 'Starting amounts should be numbers.'; errEl.hidden = false; return; }
+    errEl.hidden = true;
+    S.cfg.setup = true;
+    if (s) S.cfg.store = s;
+    S.cfg.currency = c;
+    if (num(cash) > 0) add(base('cash', { amount: r2(num(cash)), method: 'cash', note: 'Starting cash' }));
+    if (num(mob) > 0) add(base('cash', { amount: r2(num(mob)), method: 'mobile', note: 'Starting mobile balance' }));
+    close();
+    commit();
+  });
+  setTimeout(() => { const el = formEl.querySelector('#ws'); if (el && !matchMedia('(pointer: coarse)').matches) el.focus(); }, 80);
 }
