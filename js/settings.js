@@ -54,8 +54,6 @@ async function onboard() {
   const curVal = (S.cfg.currency || APP.locale.currency.symbol || 'K');
   overlay.innerHTML = `
     <div class="welcome-card">
-      <h1>${esc(APP.identity.name || 'Shop Ledger')}</h1>
-      <p class="welcome-tag">${esc(APP.identity.description || 'Shop stock, sales, customer credit and money. Works offline.')}</p>
       <form id="wfrm" novalidate>
         <div class="fld"><label class="f" for="ws">Shop name</label><input id="ws" name="s" type="text" value="${esc(shopVal)}" placeholder="e.g. Kila Trading" maxlength="40" autocomplete="off"></div>
         <div class="fld"><label class="f" for="wc">Currency symbol</label><input id="wc" name="c" type="text" value="${esc(curVal)}" maxlength="5" autocomplete="off"></div>
