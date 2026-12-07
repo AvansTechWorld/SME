@@ -1,6 +1,9 @@
 /* Encrypted backups (AES-256-GCM, key from a passphrase via PBKDF2), restore, and plain exports.
    File format and keys are unchanged, so earlier .smebak files still restore. */
-const BK = 'sme.tracker.bk', AAD = 'SME-TRACKER-BACKUP-1', VAD = 'SME-TRACKER-VERIFY-1', ITER = 600000, te = new TextEncoder(), td = new TextDecoder();
+const BK = APP.storage.backupKey;
+/* AAD/VAD are format constants, not branding: changing them would break every existing
+   .smebak file. They stay as they are no matter which client preset is built. */
+const AAD = 'SME-TRACKER-BACKUP-1', VAD = 'SME-TRACKER-VERIFY-1', ITER = 600000, te = new TextEncoder(), td = new TextDecoder();
 const jget = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (x) { return null; } };
 const backupMeta = () => jget(BK);
 const b64 = u => { u = new Uint8Array(u); let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(s); };
@@ -9,7 +12,7 @@ const derive = async (p, salt, it) => crypto.subtle.deriveKey({ name: 'PBKDF2', 
 const seal = async (k, o, aad) => { const iv = crypto.getRandomValues(new Uint8Array(12)); return { iv: b64(iv), ct: b64(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: te.encode(aad) }, k, te.encode(JSON.stringify(o)))) }; };
 const unseal = async (k, o, aad) => JSON.parse(td.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(o.iv), additionalData: te.encode(aad) }, k, unb64(o.ct))));
 /* The derived key (not the passphrase) is kept in IndexedDB so daily backups need no typing. */
-const kdb = () => new Promise((ok, no) => { const r = indexedDB.open('sme-keys', 1); r.onupgradeneeded = () => r.result.createObjectStore('k'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+const kdb = () => new Promise((ok, no) => { const r = indexedDB.open(APP.storage.dbName, 1); r.onupgradeneeded = () => r.result.createObjectStore('k'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
 const kop = async (mode, fn) => { try { const d = await kdb(); return await new Promise((ok, no) => { const q = fn(d.transaction('k', mode).objectStore('k')); q.onsuccess = () => ok(q.result || null); q.onerror = () => no(q.error); }); } catch (x) { return null; } };
 const kget = () => kop('readonly', s => s.get('main')), kset = k => kop('readwrite', s => s.put(k, 'main'));
 const backupDue = () => { const mm = backupMeta(); return !!mm && mm.auto !== false && mm.last !== today(); };
@@ -22,8 +25,8 @@ async function getKey() {
 }
 async function bkFile() {
   const mm = backupMeta(), k = await getKey(); if (!k) return null;
-  const o = await seal(k, { app: 'SME Tracker', version: 1, exportedAt: new Date().toISOString(), ...S }, AAD);
-  return new File([JSON.stringify({ format: 'smebak', v: 1, kdf: 'PBKDF2-SHA256', iter: mm.iter, salt: mm.salt, ...o })], 'sme-tracker-' + today() + '.smebak', { type: 'application/octet-stream' });
+  const o = await seal(k, { app: APP.identity.name, version: 1, exportedAt: new Date().toISOString(), ...S }, AAD);
+  return new File([JSON.stringify({ format: 'smebak', v: 1, kdf: 'PBKDF2-SHA256', iter: mm.iter, salt: mm.salt, ...o })], APP.storage.filePrefix + '-' + today() + '.smebak', { type: 'application/octet-stream' });
 }
 /* Cloud upload hook: when a provider offers a supported upload API, set CLOUD.upload = async file => {...}. Until then the file goes out through the share sheet. */
 const CLOUD = { upload: null };
@@ -43,14 +46,14 @@ A.bkset = async () => {
 A.backup = async () => {
   if (!backupMeta()) return A.bkset();
   const f = await bkFile(); if (!f) return;
-  if (await deliver(f, 'SME Tracker backup')) { markBk(true); toast('Backup made. Save it somewhere safe, like Proton Drive.'); }
+  if (await deliver(f, APP.identity.name + ' backup')) { markBk(true); toast('Backup made. ' + APP.identity.backupHint); }
 };
 A.bkauto = () => { const mm = backupMeta(); mm.auto = mm.auto === false; localStorage.setItem(BK, JSON.stringify(mm)); render(); };
-A.exp = async () => { const f = new File([JSON.stringify({ app: 'SME Tracker', version: 1, exportedAt: new Date().toISOString(), ...S }, null, 1)], 'sme-tracker-plain-' + today() + '.json', { type: 'application/json' }); if (await deliver(f, 'SME Tracker data (not encrypted)')) { markBk(false); toast('Saved. This file is NOT encrypted.'); } };
+A.exp = async () => { const f = new File([JSON.stringify({ app: APP.identity.name, version: 1, exportedAt: new Date().toISOString(), ...S }, null, 1)], APP.storage.filePrefix + '-plain-' + today() + '.json', { type: 'application/json' }); if (await deliver(f, APP.identity.name + ' data (not encrypted)')) { markBk(false); toast('Saved. This file is NOT encrypted.'); } };
 A.csv = async () => {
   const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"', R = [['Receipt', 'Date', 'Time', 'Type', 'Customer', 'Items', 'Total', 'Paid now', 'Amount', 'Method', 'Note']];
   for (const t of [...S.txns].sort((a, b) => a.ts - b.ts)) { const c = t.customerId && cu(t.customerId); R.push([t.no || '', t.date, t.ts ? new Date(t.ts).toTimeString().slice(0, 5) : '', t.type, c ? c.name : (t.type === 'sale' ? 'Walk-in' : ''), (t.lines || []).map(l => l.qty + 'x ' + l.name).join('; '), t.total || '', t.paidNow || '', t.amount || '', mt(t), t.note || '']); }
-  if (await deliver(new File(['﻿' + R.map(r => r.map(q).join(',')).join('\r\n')], 'sme-transactions-' + today() + '.csv', { type: 'text/csv' }), 'SME Tracker transactions')) toast('Spreadsheet saved');
+  if (await deliver(new File(['﻿' + R.map(r => r.map(q).join(',')).join('\r\n')], APP.storage.filePrefix + '-transactions-' + today() + '.csv', { type: 'text/csv' }), APP.identity.name + ' transactions')) toast('Spreadsheet saved');
 };
 A.restore = () => $('file').click();
 async function importFile(ev) {
@@ -67,5 +70,5 @@ async function importFile(ev) {
     S = migrate({ cfg: d.cfg, items: d.items, customers: d.customers, txns: d.txns, log: keepLog }); L('BACKUP RESTORED', d.txns.length + ' transactions');
     if (k) { localStorage.setItem(BK, JSON.stringify({ salt: env.salt, iter: env.iter, ver: await seal(k, 'ok', VAD), last: today(), auto: true })); await kset(k); }
     SL.cart = []; resetCk(); saveCart(); theme(); commit(); toast('Backup restored');
-  } catch (x) { toast('That is not a valid SME Tracker backup'); }
+  } catch (x) { toast('That is not a valid ' + APP.identity.name + ' backup'); }
 }

@@ -1,0 +1,19 @@
+# Build output — generated per client, never committed
+dist/
+dist-*/
+out/
+
+# Dependencies (the project itself has none)
+node_modules/
+
+# Secrets and local config
+.env
+.env.*
+!.env.example
+
+# Editor and OS noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log

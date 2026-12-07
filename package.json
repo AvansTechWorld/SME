@@ -1,0 +1,16 @@
+{
+  "name": "sme-tracker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Offline-first shop ledger PWA, built per client from a preset.",
+  "scripts": {
+    "build": "node scripts/build.mjs --preset personal --out dist",
+    "build:overseas": "node scripts/build.mjs --preset overseas --out dist-overseas",
+    "icons": "node scripts/icons.mjs",
+    "verify": "node scripts/verify.mjs",
+    "serve": "node scripts/serve.mjs dist",
+    "check": "npm run build && npm run verify && npm run build:overseas"
+  },
+  "engines": { "node": ">=18" }
+}

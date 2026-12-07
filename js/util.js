@@ -26,11 +26,16 @@ function num(s) {
 }
 const int = s => { const n = num(s); return n === null ? null : Math.floor(n); };
 
-/* Money with thousands separators. Currency comes from settings. */
-const cur = () => (typeof S !== 'undefined' && S.cfg && S.cfg.currency) || 'K';
-const fmtN = (n, d = 2) => Math.abs(+n || 0).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
-const m = n => (r2(n) < 0 ? '-' : '') + cur() + fmtN(r2(n), 2);
-const fmtQ = n => (+n || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
+/* Money and numbers. Symbol, decimals and locale come from the client preset (js/config.js);
+   a shop can still override just the symbol in Settings. */
+const moneyDecimals = () => { const d = APP.locale.currency.decimals; return Number.isInteger(d) && d >= 0 && d <= 3 ? d : 2; };
+const cur = () => (typeof S !== 'undefined' && S.cfg && S.cfg.currency) || APP.locale.currency.symbol;
+const fmtN = (n, d = moneyDecimals()) => Math.abs(+n || 0).toLocaleString(APP.locale.numberLocale, { minimumFractionDigits: d, maximumFractionDigits: d });
+const m = n => {
+  const v = r2(n), d = moneyDecimals(), s = cur();
+  return (v < 0 ? '-' : '') + (APP.locale.currency.position === 'after' ? fmtN(v, d) + s : s + fmtN(v, d));
+};
+const fmtQ = n => (+n || 0).toLocaleString(APP.locale.numberLocale, { maximumFractionDigits: 2 });
 
 const ICONS = {
   sell: '<path d="M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h8.9a1 1 0 0 0 1-.8L20 8H6"/><circle cx="9.5" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/>',

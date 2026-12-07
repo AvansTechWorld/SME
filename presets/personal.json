@@ -1,0 +1,50 @@
+{
+  "$comment": "Personal use, Papua New Guinea. One owner, one device, every module on, English only (the UI language is fixed at build time — there is deliberately no language switch in the app). The storage keys are the ones earlier versions used, so existing data keeps loading.",
+  "edition": "personal",
+
+  "identity": {
+    "name": "SME Tracker",
+    "shortName": "SME Tracker",
+    "description": "Shop stock, sales, customer dinau and money. Works offline.",
+    "backupHint": "Send it somewhere safe, like a cloud drive or your own email."
+  },
+
+  "locale": {
+    "lang": "en",
+    "numberLocale": "en-PG",
+    "currency": { "code": "PGK", "symbol": "K", "decimals": 2, "position": "before" }
+  },
+
+  "terminology": {
+    "credit": "dinau",
+    "creditTitle": "Dinau"
+  },
+
+  "payments": [
+    { "id": "cash", "label": "Cash" },
+    { "id": "mobile", "label": "Mobile banking" }
+  ],
+
+  "cashDenominations": [
+    { "value": 100, "label": "K100" },
+    { "value": 50, "label": "K50" },
+    { "value": 20, "label": "K20" },
+    { "value": 10, "label": "K10" },
+    { "value": 5, "label": "K5" },
+    { "value": 2, "label": "K2" },
+    { "value": 1, "label": "K1" },
+    { "value": 0.5, "label": "50t" },
+    { "value": 0.2, "label": "20t" },
+    { "value": 0.1, "label": "10t" },
+    { "value": 0.05, "label": "5t" }
+  ],
+
+  "expenseCategories": ["Transport", "Airtime", "Packaging", "Rent", "Other"],
+
+  "features": {
+    "loans": true,
+    "tillCount": true,
+    "cartons": true,
+    "returns": true
+  }
+}

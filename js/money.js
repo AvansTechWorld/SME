@@ -7,10 +7,12 @@ const initials = s => (s || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]).
 
 V.accounts = {
   html() {
-    const late = lendOver().length;
-    return `<div class="page-h"><h2>Accounts</h2><button class="btn" data-a="tools" data-tab="cash">Count till</button></div>
+    const late = on('loans') ? lendOver().length : 0;
+    const segs = [['numbers', 'Numbers'], ['money', 'Money'], ...(on('loans') ? [['loans', 'Loans']] : [])];
+    if (!segs.some(s => s[0] === AC.seg)) AC.seg = 'numbers';
+    return `<div class="page-h"><h2>Accounts</h2>${on('tillCount') ? '<button class="btn" data-a="tools" data-tab="cash">Count till</button>' : ''}</div>
       <div class="bal-cards"><div class="bal"><small>${ic('cash')} Cash</small><b class="${C.cash < 0 ? 'neg' : ''}">${m(C.cash)}</b></div><div class="bal"><small>${ic('phone')} Mobile banking</small><b class="${C.mobile < 0 ? 'neg' : ''}">${m(C.mobile)}</b></div></div>
-      <div class="seg" style="margin-bottom:12px" role="group">${[['numbers', 'Numbers'], ['money', 'Money'], ['loans', 'Loans']].map(x => `<button data-a="acseg" data-id="${x[0]}" aria-pressed="${AC.seg === x[0]}">${x[1]}${x[0] === 'loans' && late ? ' •' : ''}</button>`).join('')}</div>
+      <div class="seg" style="margin-bottom:12px" role="group">${segs.map(x => `<button data-a="acseg" data-id="${x[0]}" aria-pressed="${AC.seg === x[0]}">${x[1]}${x[0] === 'loans' && late ? ' •' : ''}</button>`).join('')}</div>
       ${AC.seg === 'numbers' ? numbersPage() : AC.seg === 'money' ? moneyPage() : loansPage()}`;
   },
   after() { if (AC.seg === 'numbers') drawAccts(); }

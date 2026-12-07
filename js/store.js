@@ -1,11 +1,12 @@
 /* Storage. Same key and shape as every earlier version, so old data and old .smebak files still load. */
-const KEY = 'sme.tracker.v1', HELD_KEY = 'sme.tracker.held';
-const fresh = () => ({ cfg: { store: 'My Store', currency: 'K', remindDays: 7, rcpt: 0, theme: 'auto', pal: 'lagoon', accts: [], setup: false }, items: [], customers: [], txns: [], log: [] });
+/* Storage names come from the client preset, so two builds never share a namespace. */
+const KEY = APP.storage.key, HELD_KEY = APP.storage.heldKey;
+const fresh = () => ({ cfg: { store: APP.identity.defaultShopName, currency: APP.locale.currency.symbol, remindDays: 7, rcpt: 0, theme: 'auto', pal: APP.theme.defaultPalette, accts: [], setup: false }, items: [], customers: [], txns: [], log: [] });
 
 function migrate(s) {
   const f = fresh(), cfg = { ...f.cfg, ...(s.cfg || {}) };
   if (!s.cfg || !s.cfg.theme) cfg.theme = s.cfg && s.cfg.light ? 'light' : (s.cfg && 'light' in s.cfg ? 'dark' : 'auto');
-  if (!['lagoon', 'ocean', 'orchid', 'slate', 'coral'].includes(cfg.pal)) cfg.pal = 'lagoon';
+  if (!APP.theme.palettes.some(p => p.id === cfg.pal)) cfg.pal = APP.theme.defaultPalette;
   delete cfg.staff; delete cfg.accent; delete cfg.light;
   /* Older versions kept the holder in "note". Now the holder is its own field and shown first. */
   cfg.accts = (cfg.accts || []).map(a => { const b = { kind: 'bank', ...a }; if (b.holder === undefined) { b.holder = b.note || ''; b.note = ''; } return b; });
@@ -34,9 +35,10 @@ const L = (act, txt) => { const g = S.log || (S.log = []), o = { ts: Date.now(),
 function logBad() { const g = S.log || [], bad = new Set(); let p = ''; g.forEach((o, i) => { if (o.h !== lh(p, o) || (i && o.ts < g[i - 1].ts - 6e4)) bad.add(i); p = o.h; }); return bad; }
 
 const nm = t => 'R-' + String(t.no || 0).padStart(5, '0');
-const MS = ['cash', 'mobile'], ML = { cash: 'Cash', mobile: 'Mobile banking' };
+/* Payment ids are fixed (calc() depends on cash/mobile); only the labels are localised. */
+const MS = APP.payments.map(p => p.id), ML = Object.fromEntries(APP.payments.map(p => [p.id, p.label]));
 const mt = t => (t.method && t.method !== 'cash' ? 'mobile' : 'cash');
-const CATS = ['Transport', 'Airtime', 'Packaging', 'Rent', 'Other'];
+const CATS = APP.expenseCategories.slice();
 const ACT = { lend: 'LOAN GIVEN', lendpay: 'LOAN PAYMENT RECEIVED', lendwo: 'LOAN WRITTEN OFF', refund: 'RETURN', loan: 'LOAN TAKEN', loanpay: 'LOAN REPAYMENT', sale: 'SALE', payment: 'PAYMENT', restock: 'RESTOCK', adjust: 'STOCK COUNT FIXED', expense: 'EXPENSE', draw: 'OWNER DRAWING', writeoff: 'DEBT WRITTEN OFF', cash: 'CASH ADDED/REMOVED', move: 'MONEY MOVED', owed: 'OPENING DINAU' };
 const cu = id => S.customers.find(c => c.id === id);
 const custName = t => { const c = t.customerId && cu(t.customerId); return c ? c.name : 'Walk-in'; };

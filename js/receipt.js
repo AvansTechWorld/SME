@@ -15,10 +15,10 @@ function rcData(t) {
     T.push(['Total', m(t.total), 1]); if (saved > 0) T.push(['You saved', m(saved)]);
     const mb = Math.min(t.mob || 0, t.paidNow);
     if (t.paidNow > 0) { if (mb > 0 && mb < t.paidNow) { T.push(['Paid cash', m(t.paidNow - mb)]); T.push(['Paid mobile', m(mb)]); } else T.push(['Paid (' + (mb > 0 ? ML.mobile : meth) + ')', m(t.paidNow)]); }
-    const u = r2(t.total - t.paidNow); if (u > 0) T.push(['On dinau (unpaid)', m(u)]);
+    const u = r2(t.total - t.paidNow); if (u > 0) T.push(['On ' + term('credit') + ' (unpaid)', m(u)]);
   } else if (t.type === 'refund') {
     t.lines.forEach(l => I.push([l.qty + ' × ' + l.name + ' @ ' + m(l.price), m(l.qty * l.price)]));
-    T.push(['Refunded' + (t.refundTo === 'dinau' ? ' (off their dinau)' : ' (' + meth + ')'), m(t.total), 1]);
+    T.push(['Refunded' + (t.refundTo === 'dinau' ? ' (off their ' + term('credit') + ')' : ' (' + meth + ')'), m(t.total), 1]);
   } else if (t.type === 'restock') {
     t.lines.forEach(l => I.push([l.qty + ' × ' + l.name + ' @ ' + m(l.cost), m(l.qty * l.cost)]));
     T.push(['Total' + (t.note === 'Opening stock' ? ' (opening stock, not paid)' : ' paid (' + meth + ')'), m(t.total), 1]);

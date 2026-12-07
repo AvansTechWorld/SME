@@ -28,7 +28,7 @@ function summary() {
       <div class="stats" style="margin:0 0 6px"><div class="stat"><small>Stock at cost</small><b>${m(sv.cost)}</b></div><div class="stat"><small>Worth if all sold</small><b>${m(sv.retail)}</b></div><div class="stat"><small>Potential profit</small><b class="${sv.profit < 0 ? 'neg' : 'pos'}">${m(sv.profit)}</b></div><div class="stat"><small>Profit margin</small><b>${sv.margin}%</b></div></div>
       ${cl.length > 1 || (cl[0] && cl[0].k !== 'No category') ? cl.map(x => `<div class="kv"><span>${esc(x.k)}<span class="sub">${fmtQ(x.n)} pcs · cost ${m(x.c)} · worth ${m(x.r)}</span><div class="bar pos"><i style="width:${Math.max(4, x.p / cmx * 100)}%"></i></div></span><b class="${x.p < 0 ? 'neg' : 'pos'}">${m(x.p)}</b></div>`).join('') : ''}
       ${top.length ? `<h3 style="font-size:14px;color:var(--muted)">Biggest profit waiting</h3>${top.map(x => kv(esc(x.i.name), m(x.p), x.p < 0 ? 'neg' : 'pos', stockText(x.i, x.n) + ' left · ' + margin(x.i) + '% margin')).join('')}` : ''}</div>` : ''}
-    <div class="card"><h3>What the business is worth</h3>${kv('Cash', m(np.cash))}${kv('Mobile banking', m(np.mobile))}${kv('Owed by customers (dinau)', m(np.dinau))}${kv('Stock at cost', m(np.stock))}${np.lent ? kv('Loans I gave, still owed to me', m(np.lent)) : ''}${np.loans ? kv('Loans I owe', m(np.loans), 'neg') : ''}${kv('Total', m(np.total), np.total < 0 ? 'neg' : '').replace('class="kv"', 'class="kv total"')}</div>
+    <div class="card"><h3>What the business is worth</h3>${kv('Cash', m(np.cash))}${kv('Mobile banking', m(np.mobile))}${kv('Owed by customers (' + term('credit') + ')', m(np.dinau))}${kv('Stock at cost', m(np.stock))}${np.lent ? kv('Loans I gave, still owed to me', m(np.lent)) : ''}${np.loans ? kv('Loans I owe', m(np.loans), 'neg') : ''}${kv('Total', m(np.total), np.total < 0 ? 'neg' : '').replace('class="kv"', 'class="kv total"')}</div>
     ${best(p)}`;
 }
 function best(p) {
@@ -44,7 +44,7 @@ function feedRow(t) {
   const c = t.customerId && cu(t.customerId), tm = t.ts ? pad(new Date(t.ts).getHours()) + ':' + pad(new Date(t.ts).getMinutes()) : '';
   let lb, sub = '', amt, cls = '';
   switch (t.type) {
-    case 'sale': lb = t.lines.map(l => l.qty + '× ' + l.name).join(', '); sub = custName(t) + (t.total > t.paidNow ? ' · ' + m(t.total - t.paidNow) + ' on dinau' : ''); amt = '+' + m(t.total); cls = 'pos'; break;
+    case 'sale': lb = t.lines.map(l => l.qty + '× ' + l.name).join(', '); sub = custName(t) + (t.total > t.paidNow ? ' · ' + m(t.total - t.paidNow) + ' on ' + term('credit') : ''); amt = '+' + m(t.total); cls = 'pos'; break;
     case 'payment': lb = 'Payment received'; sub = custName(t); amt = '+' + m(t.amount); cls = 'pos'; break;
     case 'owed': lb = 'Owed from before'; sub = custName(t); amt = m(t.amount); cls = 'warn'; break;
     case 'refund': lb = 'Return: ' + t.lines.map(l => l.qty + '× ' + l.name).join(', '); sub = custName(t); amt = '-' + m(t.total); cls = 'neg'; break;

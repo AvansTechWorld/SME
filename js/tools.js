@@ -1,5 +1,8 @@
 /* Tools: price & margin calculator, till cash count, restock list. Opens from Stock (Tools) or Accounts (Count till). */
-const KDEN = [[100, 'K100'], [50, 'K50'], [20, 'K20'], [10, 'K10'], [5, 'K5'], [2, 'K2'], [1, 'K1'], [.5, '50t'], [.2, '20t'], [.1, '10t'], [.05, '5t']];
+/* Notes and coins come from the client preset, so the till count works in any market. */
+const KDEN = APP.cashDenominations.map(d => [d.value, d.label]);
+/* Modules that a preset can switch off. */
+const TL_SEGS = [['price', 'Price'], ...(on('tillCount') ? [['cash', 'Count till']] : []), ['restock', 'Restock']];
 const tlField = (id, label, ph, v = '') => `<label class="tl-f"><span>${label}</span><input id="${id}" inputmode="decimal" autocomplete="off" placeholder="${ph}" value="${v}"></label>`;
 const TL = {
   price: () => `<div class="tl-2">${tlField('tp-ct', 'Carton price', 'optional')}${tlField('tp-un', 'Items in carton', 'optional')}</div>
@@ -13,7 +16,7 @@ const TL = {
 };
 const restockItems = () => S.items.filter(i => qty(i.id) <= (i.low ?? 3)).sort((a, b) => qty(a.id) - qty(b.id));
 const restockText = () => `Restock list · ${S.cfg.store}\n` + restockItems().map(i => `• ${i.name} (${qty(i.id) <= 0 ? 'out' : fmtQ(qty(i.id)) + ' left'})`).join('\n');
-A.tools = d => openSheet({ title: 'Tools', body: `<div class="seg" id="tl-seg">${[['price', 'Price'], ['cash', 'Count till'], ['restock', 'Restock']].map(t => `<button type="button" data-tt="${t[0]}">${t[1]}</button>`).join('')}</div><div id="tl-b" style="margin-top:14px"></div>`,
+A.tools = d => openSheet({ title: 'Tools', body: `<div class="seg" id="tl-seg">${TL_SEGS.map(t => `<button type="button" data-tt="${t[0]}">${t[1]}</button>`).join('')}</div><div id="tl-b" style="margin-top:14px"></div>`,
   mount: h => {
     const P = h.panel, g = id => P.querySelector('#' + id), val = id => +g(id).value || 0, box = g('tl-b');
     const priceUpd = src => {
@@ -34,7 +37,7 @@ A.tools = d => openSheet({ title: 'Tools', body: `<div class="seg" id="tl-seg">$
       if (t === 'restock') { const c = g('tr-copy'), s = g('tr-share'); if (c) c.onclick = async () => { try { await navigator.clipboard.writeText(restockText()); toast('List copied'); } catch (x) { toast('Could not copy'); } }; if (s) s.onclick = () => navigator.share({ text: restockText() }).catch(() => {}); }
     };
     P.querySelector('#tl-seg').addEventListener('click', e => { const b = e.target.closest('[data-tt]'); if (b) show(b.dataset.tt); });
-    show((d && d.tab) || 'price');
+    show(TL_SEGS.some(t => t[0] === (d && d.tab)) ? d.tab : 'price');
   } });
 
 /* Today strip on the Sell screen: sales, count and profit so far */

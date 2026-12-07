@@ -1,0 +1,114 @@
+{
+  "version": "1.0.0",
+  "edition": "personal",
+
+  "identity": {
+    "name": "Shop Ledger",
+    "shortName": "Shop Ledger",
+    "defaultShopName": "My Store",
+    "description": "Shop stock, sales, customer credit and money. Works offline.",
+    "supportEmail": "",
+    "backupHint": "Send it somewhere safe, like a cloud drive or your own email.",
+    "receiptFooter": "Thank you"
+  },
+
+  "locale": {
+    "lang": "en",
+    "numberLocale": "en",
+    "dateFormat": "YYYY-MM-DD",
+    "currency": { "code": "PGK", "symbol": "K", "decimals": 2, "position": "before" }
+  },
+
+  "terminology": {
+    "credit": "dinau",
+    "creditTitle": "Dinau"
+  },
+
+  "payments": [
+    { "id": "cash", "label": "Cash" },
+    { "id": "mobile", "label": "Mobile banking" }
+  ],
+
+  "cashDenominations": [
+    { "value": 100, "label": "K100" },
+    { "value": 50, "label": "K50" },
+    { "value": 20, "label": "K20" },
+    { "value": 10, "label": "K10" },
+    { "value": 5, "label": "K5" },
+    { "value": 2, "label": "K2" },
+    { "value": 1, "label": "K1" },
+    { "value": 0.5, "label": "50t" },
+    { "value": 0.2, "label": "20t" },
+    { "value": 0.1, "label": "10t" },
+    { "value": 0.05, "label": "5t" }
+  ],
+
+  "expenseCategories": ["Transport", "Airtime", "Packaging", "Rent", "Other"],
+
+  "storage": {
+    "key": "sme.tracker.v1",
+    "heldKey": "sme.tracker.held",
+    "cartKey": "sme.tracker.cart",
+    "backupKey": "sme.tracker.bk",
+    "dbName": "sme-keys",
+    "filePrefix": "sme-tracker"
+  },
+
+  "theme": {
+    "defaultPalette": "lagoon",
+    "palettes": [
+      { "id": "lagoon", "label": "Mint", "swatch": "#059669", "ring": "#FBBF24" },
+      { "id": "ocean", "label": "Indigo", "swatch": "#4F46E5", "ring": "#F97316" },
+      { "id": "orchid", "label": "Violet", "swatch": "#9333EA", "ring": "#FACC15" },
+      { "id": "slate", "label": "Graphite", "swatch": "#1F2937", "ring": "#22C55E" },
+      { "id": "coral", "label": "Coral", "swatch": "#E11D48", "ring": "#FBBF24" }
+    ],
+    "light": {
+      "accent": "#059669",
+      "accentInk": "#FFFFFF",
+      "accentSoft": "#D1FAE5",
+      "cta": "#FBBF24",
+      "ctaInk": "#1F1500",
+      "ctaPress": "#F2B010",
+      "headBg": "#064E3B",
+      "bg": "#F5F6F8"
+    },
+    "dark": {
+      "accent": "#34D399",
+      "accentInk": "#04231A",
+      "accentSoft": "#0F2E25",
+      "cta": "#FBBF24",
+      "ctaInk": "#1F1500",
+      "ctaPress": "#F2B010",
+      "headBg": "#0B3B2E",
+      "bg": "#0C1713"
+    }
+  },
+
+  "features": {
+    "loans": true,
+    "tillCount": true,
+    "cartons": true,
+    "returns": true
+  },
+
+  "scripts": [
+    "js/errors.js",
+    "js/config.js",
+    "js/util.js",
+    "js/store.js",
+    "js/calc.js",
+    "js/ui.js",
+    "js/sell.js",
+    "js/stock.js",
+    "js/people.js",
+    "js/money.js",
+    "js/receipt.js",
+    "js/report.js",
+    "js/backup.js",
+    "js/settings.js",
+    "js/register.js",
+    "js/tools.js",
+    "js/boot.js"
+  ]
+}

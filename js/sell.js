@@ -1,5 +1,5 @@
 /* Sell: item grid, basket, checkout sheet, walk-in and credit-sale rules. */
-const CART_KEY = 'sme.tracker.cart';
+const CART_KEY = APP.storage.cartKey;
 const SL = { cart: [], q: '', cat: 'all', ck: { recv: '', meth: 'cash', sp: { mob: '', cash: '' }, cust: '' }, last: null, snap: null };
 try { const c = JSON.parse(localStorage.getItem(CART_KEY)); if (c && Array.isArray(c.cart)) { SL.cart = c.cart; SL.ck = { ...SL.ck, ...(c.ck || {}) }; } } catch (x) {}
 const saveCart = () => { try { localStorage.setItem(CART_KEY, JSON.stringify({ cart: SL.cart, ck: SL.ck })); } catch (x) {} };
@@ -171,7 +171,7 @@ function ckPay() {
   if (k.meth === 'cash') el.innerHTML = `<label class="f" for="ck-recv">Cash received</label><input id="ck-recv" inputmode="none" autocomplete="off" data-in="recv" placeholder="${fmtN(t)}" value="${esc(k.recv)}"><div class="chips" style="margin-top:8px"><button class="chip" data-a="given" data-v="">Exact</button>${notes().filter(n => n >= t || true).map(n => `<button class="chip" data-a="given" data-v="${n}">${fmtN(n, 0)}</button>`).join('')}</div>${padHTML()}`;
   else if (k.meth === 'mobile') el.innerHTML = `<label class="f" for="ck-recv">Amount paid by mobile</label><input id="ck-recv" inputmode="none" autocomplete="off" data-in="recv" placeholder="${fmtN(t)}" value="${esc(k.recv)}"><div class="hint">Leave empty if they paid all of it.</div>${padHTML()}`;
   else if (k.meth === 'split') el.innerHTML = `<div class="two"><div><label class="f" for="ck-mob">By mobile</label><input id="ck-mob" inputmode="decimal" autocomplete="off" data-in="spm" value="${esc(k.sp.mob)}"></div><div><label class="f" for="ck-cash">In cash</label><input id="ck-cash" inputmode="decimal" autocomplete="off" data-in="spc" placeholder="the rest" value="${esc(k.sp.cash)}"></div></div>`;
-  else el.innerHTML = `<p class="hint">Nothing is paid now. The whole ${m(t)} goes on dinau, so pick the customer who owes it.</p>`;
+  else el.innerHTML = `<p class="hint">Nothing is paid now. The whole ${m(t)} goes on ${term('credit')}, so pick the customer who owes it.</p>`;
 }
 A.meth = d => { SL.ck.meth = d.id; saveCart(); ckPay(); ckUpdate(); };
 A.given = d => { SL.ck.recv = d.v; const i = $('ck-recv'); if (i) i.value = d.v; saveCart(); ckUpdate(); };
@@ -192,7 +192,7 @@ function ckUpdate() {
   $('ck-lines').innerHTML = linesHTML(); $('ck-t').textContent = m(c.t); $('ck-cust').innerHTML = custRow();
   const r = $('ck-res');
   r.className = 'result' + (c.change > 0 ? ' change' : c.unpaid > 0 ? ' owe' : '');
-  r.innerHTML = c.change > 0 ? `Give change<b>${m(c.change)}</b>` : c.unpaid > 0 ? `<b>${m(c.unpaid)}</b> goes on dinau${c.paid > 0 ? ` · ${m(c.paid)} paid now` : ''}` : `Paid in full · ${m(c.paid)}`;
+  r.innerHTML = c.change > 0 ? `Give change<b>${m(c.change)}</b>` : c.unpaid > 0 ? `<b>${m(c.unpaid)}</b> goes on ${term('credit')}${c.paid > 0 ? ` · ${m(c.paid)} paid now` : ''}` : `Paid in full · ${m(c.paid)}`;
   $('ck-go').textContent = c.unpaid > 0 && !SL.ck.cust ? 'Choose customer' : 'Charge ' + m(c.t);
 }
 A.walkin = () => { SL.ck.cust = ''; saveCart(); ckUpdate(); };
@@ -236,7 +236,7 @@ A.charge = async () => {
   if (lw.length && !await ask('Selling below cost', lw.map(l => l.name).join(', ') + ' is priced below what you paid. Continue?', 'Continue', false)) return;
   const t = add(base('sale', { customerId: SL.ck.cust || null, lines: SL.cart.map(l => ({ itemId: l.itemId, name: l.name, qty: l.qty, price: l.price, cost: l.cost, list: l.list })), total: c.t, paidNow: c.paid, method: c.paid > 0 ? c.method : 'cash', mob: c.mob }));
   SL.last = t.id; SL.cart = []; resetCk(); saveCart(); closeCheckout(); commit();
-  c.change > 0 ? pop('Give change', m(c.change), 6000) : pop('Sale done', c.unpaid > 0 ? m(c.unpaid) + ' on dinau' : m(c.paid) + ' in', 1600);
+  c.change > 0 ? pop('Give change', m(c.change), 6000) : pop('Sale done', c.unpaid > 0 ? m(c.unpaid) + ' on ' + term('credit') : m(c.paid) + ' in', 1600);
 };
 A.undo = async () => {
   const id = SL.last; if (!id) return;
@@ -248,7 +248,7 @@ const isInstalled = () => matchMedia('(display-mode: standalone)').matches || na
 const startSteps = () => { const sk = S.cfg.skip || {}; return [
   { k: 'money', t: 'Enter the money you have now', s: 'Cash in the till and mobile banking', d: S.txns.some(x => x.type === 'cash'), a: 'cash' },
   { k: 'items', t: 'Add your items', s: 'Paste a whole list, or add them one by one', d: S.items.length > 0, a: 'bulk' },
-  { k: 'owe', t: 'Add customers who owe you', s: 'Bring over your notebook of dinau', d: S.customers.length > 0 || S.txns.some(x => x.type === 'owed'), a: 'bulkc' },
+  { k: 'owe', t: 'Add customers who owe you', s: 'Bring over your notebook of ' + term('credit'), d: S.customers.length > 0 || S.txns.some(x => x.type === 'owed'), a: 'bulkc' },
   { k: 'acct', t: 'Save your account numbers', s: 'Copy them in one tap later', d: (S.cfg.accts || []).length > 0, a: 'goacct' },
   { k: 'bk', t: 'Set up a locked backup', s: 'So a lost phone does not lose the shop', d: !!backupMeta(), a: 'bkset' },
   { k: 'inst', t: 'Install it on your phone', s: 'Opens like an app and works offline', d: isInstalled(), a: 'instalhelp' }
@@ -267,7 +267,7 @@ A.showstart = () => { S.cfg.hideStart = false; S.cfg.skip = {}; SL.startOpen = t
 A.goacct = () => { AC.seg = 'numbers'; go('accounts'); A.aadd(); };
 A.instalhelp = () => {
   if (typeof deferred !== 'undefined' && deferred) return A.install();
-  openSheet({ title: 'Install on your phone', body: `<p class="muted">Installing puts SME Tracker on your home screen. It opens full screen and works with no internet.</p>
+  openSheet({ title: 'Install on your phone', body: `<p class="muted">Installing puts ${esc(APP.identity.name)} on your home screen. It opens full screen and works with no internet.</p>
     <div class="card"><b>Android (Chrome)</b><p class="muted small">Tap the ⋮ menu at the top right, then <b>Install app</b> or <b>Add to Home screen</b>.</p></div>
     <div class="card"><b>iPhone (Safari)</b><p class="muted small">Tap the Share button, then <b>Add to Home Screen</b>.</p></div>
     <div class="card"><b>Computer (Chrome or Edge)</b><p class="muted small">Click the install icon at the right end of the address bar.</p></div>

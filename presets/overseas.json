@@ -1,0 +1,81 @@
+{
+  "$comment": "Example of the same codebase sold in another market: Kenya, KES, M-Pesa instead of 'mobile banking', 'credit' instead of 'dinau', its own storage namespace so two builds can live on one origin. Build with: npm run build:overseas",
+  "edition": "business",
+
+  "identity": {
+    "name": "Duka Books",
+    "shortName": "Duka",
+    "description": "Stock, sales, customer credit and money for a small shop. Works offline.",
+    "backupHint": "Send it somewhere safe, like Google Drive or your own email.",
+    "receiptFooter": "Asante — welcome again"
+  },
+
+  "locale": {
+    "lang": "en",
+    "numberLocale": "en-KE",
+    "currency": { "code": "KES", "symbol": "KSh ", "decimals": 2, "position": "before" }
+  },
+
+  "terminology": {
+    "credit": "credit",
+    "creditTitle": "Credit"
+  },
+
+  "payments": [
+    { "id": "cash", "label": "Cash" },
+    { "id": "mobile", "label": "M-Pesa" }
+  ],
+
+  "cashDenominations": [
+    { "value": 1000, "label": "1000" },
+    { "value": 500, "label": "500" },
+    { "value": 200, "label": "200" },
+    { "value": 100, "label": "100" },
+    { "value": 50, "label": "50" },
+    { "value": 20, "label": "20" },
+    { "value": 10, "label": "10" },
+    { "value": 5, "label": "5" }
+  ],
+
+  "expenseCategories": ["Transport", "Airtime", "Packaging", "Rent", "Licences", "Other"],
+
+  "storage": {
+    "key": "duka.books.v1",
+    "heldKey": "duka.books.held",
+    "cartKey": "duka.books.cart",
+    "backupKey": "duka.books.bk",
+    "dbName": "duka-keys",
+    "filePrefix": "duka-books"
+  },
+
+  "theme": {
+    "defaultPalette": "ocean",
+    "light": {
+      "accent": "#4F46E5",
+      "accentInk": "#FFFFFF",
+      "accentSoft": "#E0E7FF",
+      "cta": "#F97316",
+      "ctaInk": "#1F0B00",
+      "ctaPress": "#EA660C",
+      "headBg": "#312E81",
+      "bg": "#F5F6F8"
+    },
+    "dark": {
+      "accent": "#A5B4FC",
+      "accentInk": "#14123A",
+      "accentSoft": "#1E2150",
+      "cta": "#FB923C",
+      "ctaInk": "#1F0B00",
+      "ctaPress": "#F0832A",
+      "headBg": "#25236B",
+      "bg": "#0C1713"
+    }
+  },
+
+  "features": {
+    "loans": true,
+    "tillCount": true,
+    "cartons": false,
+    "returns": true
+  }
+}

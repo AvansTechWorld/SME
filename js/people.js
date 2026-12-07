@@ -15,7 +15,7 @@ V.people = {
       <div class="stats"><div class="stat hero"><small>Customers owe you</small><b>${m(owed)}</b></div><div class="stat"><small>Overdue ${S.cfg.remindDays || 7}+ days</small><b class="${od.length ? 'warn' : ''}">${od.length}</b></div></div>
       ${S.customers.length ? `<div class="searchbar"><span class="si">${ic('search')}</span><input id="cq" type="search" placeholder="Search customers" autocomplete="off" data-in="cq" value="${esc(PP.q)}"></div>
       <div class="chips" style="margin-bottom:8px">${[['all', 'All ' + S.customers.length], ['owing', 'Owing ' + owing], ['over', 'Overdue ' + od.length], ...(nq ? [['quick', 'No name ' + nq]] : [])].map(x => `<button class="chip" data-a="cf" data-id="${x[0]}" aria-pressed="${PP.f === x[0]}">${x[1]}</button>`).join('')}</div><div id="pl"></div>` :
-      `<div class="empty"><h3>No customers yet</h3><p>You do not need one for a normal sale. A customer is saved when someone buys on dinau, or when you add them here.</p><button class="btn btn-primary" data-a="newc">${ic('plus')}Add a customer</button></div>`}`;
+      `<div class="empty"><h3>No customers yet</h3><p>You do not need one for a normal sale. A customer is saved when someone buys on ${term('credit')}, or when you add them here.</p><button class="btn btn-primary" data-a="newc">${ic('plus')}Add a customer</button></div>`}`;
   },
   after() { drawPeople(); }
 };
@@ -94,7 +94,7 @@ A.bell = () => {
     title: 'Reminders',
     body: (L1.length ? `<p class="muted">${plural(L1.length, 'customer')} owing ${S.cfg.remindDays || 7}+ days · ${m(t)} in total.</p>` + L1.map(x => `<button class="custrow" style="width:100%;margin-bottom:6px;background:none;text-align:left;cursor:pointer" data-a="gocust" data-id="${x.c.id}"><span class="who"><b>${esc(x.c.name)}</b><span class="muted small">${x.d} days owed</span></span><b class="warn">${m(x.b)}</b></button>`).join('') : '') +
       (L2.length ? `<h3>Loan payments late</h3>` + L2.map(x => `<button class="custrow" style="width:100%;margin-bottom:6px;background:none;text-align:left;cursor:pointer" data-a="golend" data-id="${x.l.id}"><span class="who"><b>${esc(x.l.who)}</b><span class="muted small">${x.days} days late</span></span><b class="warn">${m(x.over)}</b></button>`).join('') : '') +
-      (!L1.length && !L2.length ? '<div class="empty"><h3>Nobody is overdue</h3><p>Dinau and loan payments are all on time.</p></div>' : ''),
+      (!L1.length && !L2.length ? `<div class="empty"><h3>Nobody is overdue</h3><p>${esc(term('creditTitle'))} and loan payments are all on time.</p></div>` : ''),
     foot: '<button class="btn" data-sx>Close</button>'
   });
 };

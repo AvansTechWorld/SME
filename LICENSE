@@ -1,0 +1,39 @@
+Copyright (c) 2026. All rights reserved.
+
+COMMERCIAL LICENCE — SME TRACKER
+
+This software and its source code are proprietary. No right is granted to use,
+copy, modify, merge, publish, distribute, sublicense or sell copies of the
+software except under a separate written licence agreement from the copyright
+holder.
+
+PERMITTED WITHOUT A LICENCE
+  · Personal use by the copyright holder on their own devices.
+  · Evaluation for up to 30 days for the purpose of deciding whether to buy a
+    licence, provided the software is not deployed for a business's live books.
+
+PROHIBITED WITHOUT A WRITTEN LICENCE
+  · Supplying the software, or a build of it, to any third party.
+  · White-labelling, reselling, or bundling it into another product.
+  · Removing or altering this notice or any attribution in the software.
+
+A licence may grant, per client and per edition: the number of devices,
+branches, staff accounts, enabled modules, branding rights and support terms.
+Those terms live in the signed licence file supplied with each sale, not in
+this repository.
+
+THIRD-PARTY COMPONENTS
+  None. The application has no runtime dependencies beyond the browser.
+
+NO WARRANTY
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+  AUTHORS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM THE
+  USE OF THE SOFTWARE.
+
+ACCOUNTING NOTE
+  This software records what you tell it. It is not an audit, a tax filing or
+  financial advice. Keep the encrypted backups it produces.
+
+For licensing, contact the copyright holder.
