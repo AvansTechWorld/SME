@@ -711,7 +711,7 @@ main#view.swap .tile:nth-child(-n+16), main#view.swap .card, main#view.swap .ite
   #bar { display: none !important; } body.has-bar { --bar-h: 0px; } main#view { padding-bottom: 40px; }
 }
 @media (min-width: 1000px) { nav#nav .brand { order: -2; } }
-nav#nav .brand img { width: 34px; height: 34px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+nav#nav .brand img { width: 28px; height: 28px; border-radius: 7px; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
 .banner.owed { margin-top: 6px; background: var(--warn-soft); color: var(--warn); border-color: transparent; }
 .banner.owed b { font-weight: 800; }
 
@@ -734,7 +734,7 @@ nav#nav .brand img { width: 34px; height: 34px; border-radius: 8px; box-shadow: 
 }
 .splash.hide { opacity: 0; transform: scale(1.02); pointer-events: none; }
 .splash-mark {
-  width: 96px; height: 96px; border-radius: 26px; overflow: hidden;
+  width: 72px; height: 72px; border-radius: 20px; overflow: hidden;
   background: rgba(255, 255, 255, .12); backdrop-filter: blur(6px);
   box-shadow: 0 18px 48px rgba(0, 0, 0, .28), inset 0 0 0 1px rgba(255, 255, 255, .18);
   animation: splash-pop .7s cubic-bezier(.2, 1.4, .4, 1) both;
@@ -763,7 +763,7 @@ nav#nav .brand img { width: 34px; height: 34px; border-radius: 8px; box-shadow: 
   box-shadow: 0 24px 64px rgba(0, 0, 0, .32);
   animation: rise .35s cubic-bezier(.2, 1.4, .4, 1) both;
 }
-.welcome-mark { width: 72px; height: 72px; border-radius: 20px; overflow: hidden; margin: 0 auto 14px; box-shadow: 0 8px 24px rgba(0,0,0,.18); }
+.welcome-mark { width: 56px; height: 56px; border-radius: 16px; overflow: hidden; margin: 0 auto 12px; box-shadow: 0 6px 18px rgba(0,0,0,.14); }
 .welcome-mark img { width: 100%; height: 100%; display: block; }
 .welcome-card h1 { font-size: 22px; font-weight: 800; text-align: center; letter-spacing: -.3px; }
 .welcome-tag { text-align: center; color: var(--muted); margin: 6px 0 18px; font-size: 14px; line-height: 1.4; }

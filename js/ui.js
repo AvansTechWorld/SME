@@ -155,7 +155,7 @@ function header() {
 function navUI() {
   const nav = $('nav');
   if (!nav.dataset.built) {
-    nav.innerHTML = `<div class="brand"><img src="icon-192.png" alt="" width="34" height="34"><span id="brandn"></span></div>` + TABS.map(t => `<button type="button" data-a="tab" data-t="${t[0]}">${ic(t[2])}<span>${t[1]}</span></button>`).join('');
+    nav.innerHTML = `<div class="brand"><img src="icon-192.png" alt="" width="28" height="28"><span id="brandn"></span></div>` + TABS.map(t => `<button type="button" data-a="tab" data-t="${t[0]}">${ic(t[2])}<span>${t[1]}</span></button>`).join('');
     nav.dataset.built = 1;
   }
   $('brandn').textContent = S.cfg.store;
